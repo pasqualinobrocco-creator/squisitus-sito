@@ -66,6 +66,61 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 
 // Small download card of the press kit (documents, logos, materials of a press release): preview, title, format and size.
 // a press review box: links to the outlet's site; print-only outlets have no link
+// a press release block in "Dicono di noi": short intro with the PDF popup / download, or the full text
+function Comunicato({ c, apriDoc, label }) {
+  return (
+          <section data-screen-label={label} style={{ background: "#fff", color: "#3C3C3B", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
+            {" "}
+            <article style={{ maxWidth: "1080px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "28px" }}>
+              {" "}
+              <div data-rv="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 18px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".2em", textTransform: "uppercase" }}>
+                {" "}
+                <span style={{ padding: "6px 12px", background: "#A5143B", color: "#fff", borderRadius: "3px", fontWeight: "700" }}>
+                  {"Comunicato Squisitus"}
+                </span>
+                {" "}
+                <span style={{ fontSize: "13px", letterSpacing: ".14em", color: "#A5143B" }}>
+                  {c?.data}
+                </span>
+                {" "}
+              </div>
+              {" "}
+              <h2 data-rv="" style={{ margin: "0", fontFamily: "'Bodoni Moda',serif", fontWeight: "400", fontSize: "clamp(36px,4.6vw,64px)", lineHeight: "1.08", textWrap: "balance", maxWidth: "22ch" }}>
+                {c?.titolo}
+              </h2>
+              {" "}
+              {c?.occhiello ? <p data-rv="" style={{ margin: "0", fontSize: "clamp(19px,1.8vw,23px)", lineHeight: "1.5", maxWidth: "60ch", color: "#5F564D", textWrap: "pretty" }}>
+                {c.occhiello}
+              </p> : null}
+              {" "}
+              {/* with a file (panel → Rassegna stampa → link) only the short introduction and the download; otherwise the full text */}
+              {c?.file ? (
+              <div data-rv="" style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+                {/\.pdf$/i.test(c.file) ? (
+                <button type="button" className="sqh-1" onClick={() => apriDoc({ titolo: c.titolo, src: c.file, nome: c.nomeFile })} aria-haspopup="dialog" style={{ display: "inline-flex", alignItems: "center", gap: "10px", minHeight: "54px", padding: "0 28px", border: "0", background: "#A5143B", color: "#fff", borderRadius: "999px", fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "15px", letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer" }}>
+                  {"Visualizza il comunicato "}<span aria-hidden="true">{"↗"}</span>
+                </button>
+                ) : (
+                <a className="sqh-1" href={c.file} download={c.nomeFile} style={{ display: "inline-flex", alignItems: "center", gap: "10px", minHeight: "54px", padding: "0 28px", background: "#A5143B", color: "#fff", borderRadius: "999px", fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "15px", letterSpacing: ".12em", textTransform: "uppercase", textDecoration: "none" }}>
+                  {"Scarica il comunicato "}<span aria-hidden="true">{"↓"}</span>
+                </a>
+                )}
+                {/\.pdf$/i.test(c.file) ? <a href={c.file} download={c.nomeFile} style={{ fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "14px", letterSpacing: ".12em", textTransform: "uppercase", color: "#A5143B" }}>{"Scarica PDF ↓"}</a> : null}
+                {/\.pdf$/i.test(c.file) ? null : <span style={{ fontSize: "14px", color: "#5F564D" }}>{c.formato}</span>}
+              </div>
+              ) : (<>
+              <div data-rv="" style={{ height: "1px", background: "#3C3C3B" }} />
+              <div data-rv="" style={{ columns: "2 340px", columnGap: "56px", fontSize: "17px", lineHeight: "1.7" }}>
+                {(c?.paragrafi ?? []).map((t, i) => (
+                  <p key={i} style={{ margin: "0 0 1.1em", breakInside: "avoid", whiteSpace: "pre-line" }}>{t}</p>
+                ))}
+              </div>
+              </>)}
+            </article>
+          </section>
+  );
+}
+
 const PRESS_PER_PAGINA = 6;
 
 function RassegnaBox({ p, evid, reveal }) {
@@ -597,7 +652,11 @@ export default class Site extends React.Component {
         const art = st.articoli.filter(x => x.tipo === 'articolo');
         const usciti = art.filter(x => x.link).map(x => ({ id: x.id, href: x.link, testata: x.testata, titolo: x.titolo, estratto: x.occhiello, ordine: x.ordine || 0, data: fmtData(x.data), salotto: su(x, 'salotto'), evid: su(x, 'dicono-di-noi') }));
         const pending = art.filter(x => !x.link && su(x, 'dicono-di-noi'));
-        const com = st.articoli.find(x => x.tipo === 'comunicato');
+        // press releases, newest first: the latest opens the page, the older ones follow "Nuove uscite in arrivo"
+        const comunicati = st.articoli.filter(x => x.tipo === 'comunicato').sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(com => ({ data: fmtData(com.data), titolo: com.titolo, occhiello: com.occhiello,
+            file: com.link || null, nomeFile: com.link ? decodeURIComponent(com.link.split('/').pop().split('?')[0]) : undefined,
+            formato: com.link ? ({ docx: 'Documento Word', doc: 'Documento Word', pdf: 'PDF' }[(com.link.split('?')[0].split('.').pop() || '').toLowerCase()] || 'File') : '',
+            paragrafi: (com.testo || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) }));
         // "Dicono di noi": the first five by panel order are featured, the others are paged below them
         const stampa = usciti.filter(x => x.evid).sort((a, b) => a.ordine - b.ordine);
         return {
@@ -621,10 +680,8 @@ export default class Site extends React.Component {
             enter: () => this.setState({ pendHover: i }), leave: () => this.setState(y => y.pendHover === i ? { pendHover: -1 } : null)
           })),
           pressMoreShow: !st.pendAll && pending.length > 6,
-          comunicato: com ? { data: fmtData(com.data), titolo: com.titolo, occhiello: com.occhiello,
-            file: com.link || null, nomeFile: com.link ? decodeURIComponent(com.link.split('/').pop().split('?')[0]) : undefined,
-            formato: com.link ? ({ docx: 'Documento Word', doc: 'Documento Word', pdf: 'PDF' }[(com.link.split('?')[0].split('.').pop() || '').toLowerCase()] || 'File') : '',
-            paragrafi: (com.testo || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) } : null
+          comunicato: comunicati[0] || null,
+          comunicatiAltri: comunicati.slice(1),
         };
       })(),
       galCols: isMobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(12,minmax(0,1fr))', galRow: isMobile ? '110px' : 'clamp(44px,5.4vw,68px)',
@@ -2276,57 +2333,7 @@ Site.prototype.render = function render() {
               {" "}
             </div>
           </section>
-          {$v.comunicato ? (
-          <section data-screen-label="P3a Articolo di apertura" style={{ background: "#fff", color: "#3C3C3B", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
-            {" "}
-            <article style={{ maxWidth: "1080px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "28px" }}>
-              {" "}
-              <div data-rv="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 18px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".2em", textTransform: "uppercase" }}>
-                {" "}
-                <span style={{ padding: "6px 12px", background: "#A5143B", color: "#fff", borderRadius: "3px", fontWeight: "700" }}>
-                  {"Comunicato Squisitus"}
-                </span>
-                {" "}
-                <span style={{ fontSize: "13px", letterSpacing: ".14em", color: "#A5143B" }}>
-                  {$v.comunicato?.data}
-                </span>
-                {" "}
-              </div>
-              {" "}
-              <h2 data-rv="" style={{ margin: "0", fontFamily: "'Bodoni Moda',serif", fontWeight: "400", fontSize: "clamp(36px,4.6vw,64px)", lineHeight: "1.08", textWrap: "balance", maxWidth: "22ch" }}>
-                {$v.comunicato?.titolo}
-              </h2>
-              {" "}
-              {$v.comunicato?.occhiello ? <p data-rv="" style={{ margin: "0", fontSize: "clamp(19px,1.8vw,23px)", lineHeight: "1.5", maxWidth: "60ch", color: "#5F564D", textWrap: "pretty" }}>
-                {$v.comunicato.occhiello}
-              </p> : null}
-              {" "}
-              {/* with a file (panel → Rassegna stampa → link) only the short introduction and the download; otherwise the full text */}
-              {$v.comunicato?.file ? (
-              <div data-rv="" style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-                {/\.pdf$/i.test($v.comunicato.file) ? (
-                <button type="button" className="sqh-1" onClick={() => $v.apriDoc({ titolo: $v.comunicato.titolo, src: $v.comunicato.file, nome: $v.comunicato.nomeFile })} aria-haspopup="dialog" style={{ display: "inline-flex", alignItems: "center", gap: "10px", minHeight: "54px", padding: "0 28px", border: "0", background: "#A5143B", color: "#fff", borderRadius: "999px", fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "15px", letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer" }}>
-                  {"Visualizza il comunicato "}<span aria-hidden="true">{"↗"}</span>
-                </button>
-                ) : (
-                <a className="sqh-1" href={$v.comunicato.file} download={$v.comunicato.nomeFile} style={{ display: "inline-flex", alignItems: "center", gap: "10px", minHeight: "54px", padding: "0 28px", background: "#A5143B", color: "#fff", borderRadius: "999px", fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "15px", letterSpacing: ".12em", textTransform: "uppercase", textDecoration: "none" }}>
-                  {"Scarica il comunicato "}<span aria-hidden="true">{"↓"}</span>
-                </a>
-                )}
-                {/\.pdf$/i.test($v.comunicato.file) ? <a href={$v.comunicato.file} download={$v.comunicato.nomeFile} style={{ fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "14px", letterSpacing: ".12em", textTransform: "uppercase", color: "#A5143B" }}>{"Scarica PDF ↓"}</a> : null}
-                {/\.pdf$/i.test($v.comunicato.file) ? null : <span style={{ fontSize: "14px", color: "#5F564D" }}>{$v.comunicato.formato}</span>}
-              </div>
-              ) : (<>
-              <div data-rv="" style={{ height: "1px", background: "#3C3C3B" }} />
-              <div data-rv="" style={{ columns: "2 340px", columnGap: "56px", fontSize: "17px", lineHeight: "1.7" }}>
-                {($v.comunicato?.paragrafi ?? []).map((t, i) => (
-                  <p key={i} style={{ margin: "0 0 1.1em", breakInside: "avoid", whiteSpace: "pre-line" }}>{t}</p>
-                ))}
-              </div>
-              </>)}
-            </article>
-          </section>
-          ) : null}
+          {$v.comunicato ? <Comunicato c={$v.comunicato} apriDoc={$v.apriDoc} label="P3a Articolo di apertura" /> : null}
           {/* no article in publication: placeholder cards with a "coming soon" animation, in the style of "Articoli in pubblicazione" */}
           {$v.isPressReview && !$v.pressPending?.length ? (
           <section data-screen-label="P3c Coming soon" style={{ background: "#1C1714", color: "#fff", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
@@ -2365,6 +2372,7 @@ Site.prototype.render = function render() {
             </div>
           </section>
           ) : null}
+          {($v.comunicatiAltri ?? []).map((c, i) => <Comunicato key={c.titolo + c.data} c={c} apriDoc={$v.apriDoc} label={'P3a Comunicato ' + (i + 2)} />)}
           {$v.pressFeatured?.length ? (
           <section data-screen-label="P3b In evidenza" style={{ background: "#F4F1EC", color: "#3C3C3B", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
             {" "}
