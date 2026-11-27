@@ -50,7 +50,7 @@ export default function Articoli() {
 }
 
 function Editor({ val, comunicati, onClose, onSaved }) {
-  const [f, setF] = useState({ ...VUOTO, comunicato_id: comunicati[0]?.id ?? '', ...val, comunicato_id: (val.id ? val.comunicato_id : val.comunicato_id ?? comunicati[0]?.id) ?? '', pagine: val.pagine || VUOTO.pagine, link: val.link || '', data: val.data || '', occhiello: val.occhiello || '', testo: val.testo || '' });
+  const [f, setF] = useState({ ...VUOTO, ...val, comunicato_id: (val.id ? val.comunicato_id : val.comunicato_id ?? comunicati[0]?.id) ?? '', pagine: val.pagine || VUOTO.pagine, link: val.link || '', data: val.data || '', occhiello: val.occhiello || '', testo: val.testo || '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const toast = useToast();
