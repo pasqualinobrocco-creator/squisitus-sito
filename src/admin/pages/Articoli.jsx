@@ -10,7 +10,7 @@ const PAGINE = [
 ];
 const NOME = Object.fromEntries(PAGINE);
 const VUOTO = { tipo: 'articolo', testata: '', titolo: '', link: '', data: '', pagine: ['dicono-di-noi', 'salotto'], occhiello: '', testo: '', ordine: 0, pubblicato: true };
-const dove = a => a.tipo === 'comunicato' ? ['Apertura “Dicono di noi”'] : (a.pagine || []).map(p => NOME[p] + (p === 'dicono-di-noi' && !a.link ? ' · in pubblicazione' : p === 'salotto' && !a.link ? ' · dopo il link' : ''));
+const dove = a => a.tipo === 'comunicato' ? ['“Dicono di noi”'] : (a.pagine || []).map(p => NOME[p] + (p === 'dicono-di-noi' && !a.link ? ' · in pubblicazione' : p === 'salotto' && !a.link ? ' · dopo il link' : ''));
 
 export default function Articoli() {
   const [rows, reload] = useRows(() => db.from('articoli').select('*').order('data', { ascending: false, nullsFirst: true }).order('ordine'));
@@ -44,13 +44,13 @@ export default function Articoli() {
       ]} actions={r => <>
         <button className="btn small" onClick={() => toggle(r, 'pubblicato')}>{r.pubblicato ? 'Nascondi' : 'Mostra'}</button>
       </>} />
-      {edit && <Editor val={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
+      {edit && <Editor val={edit} comunicati={(rows || []).filter(r => r.tipo === 'comunicato').sort((a, b) => (b.data || '').localeCompare(a.data || ''))} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); }} />}
     </Page>
   );
 }
 
-function Editor({ val, onClose, onSaved }) {
-  const [f, setF] = useState({ ...VUOTO, ...val, pagine: val.pagine || VUOTO.pagine, link: val.link || '', data: val.data || '', occhiello: val.occhiello || '', testo: val.testo || '' });
+function Editor({ val, comunicati, onClose, onSaved }) {
+  const [f, setF] = useState({ ...VUOTO, comunicato_id: comunicati[0]?.id ?? '', ...val, comunicato_id: (val.id ? val.comunicato_id : val.comunicato_id ?? comunicati[0]?.id) ?? '', pagine: val.pagine || VUOTO.pagine, link: val.link || '', data: val.data || '', occhiello: val.occhiello || '', testo: val.testo || '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const toast = useToast();
@@ -65,7 +65,7 @@ function Editor({ val, onClose, onSaved }) {
     setBusy(true);
     const row = { tipo: f.tipo, testata: f.testata.trim(), titolo: f.titolo.trim(), link: f.link.trim() || null, data: f.data || null,
       pagine: com ? ['dicono-di-noi'] : f.pagine, in_evidenza: !com && f.pagine.includes('dicono-di-noi'), occhiello: f.occhiello.trim() || null, testo: com ? f.testo.trim() || null : null,
-      ordine: Number(f.ordine) || 0, pubblicato: f.pubblicato };
+      ordine: Number(f.ordine) || 0, pubblicato: f.pubblicato, comunicato_id: com ? null : Number(f.comunicato_id) || null };
     const { error } = val.id ? await db.from('articoli').update(row).eq('id', val.id) : await db.from('articoli').insert(row);
     setBusy(false);
     if (error) return setErr(error.message);
@@ -93,6 +93,7 @@ function Editor({ val, onClose, onSaved }) {
         {com ? <Field label="Occhiello" full><input value={f.occhiello} onChange={set('occhiello')} /></Field>
           : <Field label="Breve estratto" full hint="Due righe sotto il titolo nella rassegna stampa di “Dicono di noi”."><textarea value={f.occhiello} onChange={set('occhiello')} rows={2} /></Field>}
         {com && <Field label="Testo integrale" full hint="Separa i paragrafi con una riga vuota."><textarea value={f.testo} onChange={set('testo')} rows={8} /></Field>}
+        {!com && <Field label="Comunicato di riferimento" full hint="In “Dicono di noi” l’articolo compare nella rassegna stampa sotto questo comunicato."><select value={f.comunicato_id} onChange={set('comunicato_id')}><option value="">— Nessuno (va col più recente) —</option>{comunicati.map(c => <option key={c.id} value={c.id}>{(c.data ? c.data.split('-').reverse().join('/') + ' · ' : '') + c.titolo}</option>)}</select></Field>}
         <Field label="Ordine" hint="In “Dicono di noi” la rassegna segue questo ordine: 1-5 sono le schede in evidenza. Altrove, a parità di data, i numeri più bassi vengono prima."><input type="number" value={f.ordine} onChange={set('ordine')} /></Field>
         <div className="field" style={{ justifyContent: 'center' }}>
           <label className="check"><input type="checkbox" checked={f.pubblicato} onChange={set('pubblicato')} /> Visibile sul sito</label>

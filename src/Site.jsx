@@ -123,6 +123,65 @@ function Comunicato({ c, apriDoc, label }) {
 
 const PRESS_PER_PAGINA = 6;
 
+function Rassegna({ r }) {
+  if (!r.featured.length) return null;
+  return (
+    <section data-screen-label="P3b In evidenza" style={{ background: "#F4F1EC", color: "#3C3C3B", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
+      {" "}
+      <div style={{ maxWidth: "1240px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "36px" }}>
+        {" "}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 48px", alignItems: "flex-end", justifyContent: "space-between" }}>
+          {" "}
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            {" "}
+            <div data-rv="" style={{ display: "flex", alignItems: "center", gap: "14px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".24em", textTransform: "uppercase", color: "#A5143B" }}>
+              <span style={{ fontWeight: "700" }}>
+                {"Rassegna stampa"}
+              </span>
+              <span style={{ width: "48px", height: "1px", background: "#A5143B" }} />
+            </div>
+            {" "}
+            <h2 data-rv="" style={{ margin: "0", fontFamily: "Oswald,sans-serif", fontWeight: "300", textTransform: "uppercase", fontSize: "clamp(40px,5vw,68px)", lineHeight: ".92" }}>
+              {"Ne "}
+              <span style={{ fontWeight: "700", color: "#A5143B" }}>
+                {"parlano"}
+              </span>
+            </h2>
+            {" "}
+          </div>
+          {" "}
+        </div>
+        {" "}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: "20px" }}>
+          {(r.featured).map(p => <RassegnaBox key={p.id} p={p} evid reveal />)}
+        </div>
+        {r.altri.length ? (
+        <div id={r.ancora} style={{ display: "flex", flexDirection: "column", gap: "24px", marginTop: "28px", scrollMarginTop: "110px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "14px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".24em", textTransform: "uppercase", color: "#A5143B" }}>
+            <span style={{ fontWeight: "700" }}>{"Altre uscite"}</span>
+            <span style={{ width: "48px", height: "1px", background: "#A5143B" }} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))", gap: "20px" }}>
+            {r.altri.map(p => <RassegnaBox key={p.id} p={p} />)}
+          </div>
+          {r.pag ? (
+          <nav aria-label="Pagine della rassegna stampa" className="sq-pag">
+            <button type="button" onClick={r.pag.prima} disabled={!r.pag.prima} aria-label="Pagina precedente">{"←"}</button>
+            {r.pag.pagine.map(x => (
+              <button key={x.n} type="button" onClick={x.on} aria-label={"Pagina " + x.n} aria-current={x.attiva ? "page" : undefined}>{x.n}</button>
+            ))}
+            <button type="button" onClick={r.pag.dopo} disabled={!r.pag.dopo} aria-label="Pagina successiva">{"→"}</button>
+          </nav>
+          ) : null}
+        </div>
+        ) : null}
+        {" "}
+      </div>
+    </section>
+    
+  );
+}
+
 function RassegnaBox({ p, evid, reveal }) {
   const stile = { position: "relative", display: "flex", flexDirection: "column", gap: "18px", minHeight: evid ? "300px" : "260px", padding: "30px 28px", background: "#fff", color: "#3C3C3B", borderRadius: "6px", textDecoration: "none", boxShadow: "0 1px 0 #E3E3E3", borderTop: evid ? "4px solid #A5143B" : "0", transition: "opacity .7s ease-out, transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s cubic-bezier(.22,1,.36,1)" };
   const corpo = (<>
@@ -178,7 +237,7 @@ export default class Site extends React.Component {
     nl: { email: '', privacy: false, ticket: false }, nlErr: '', nlDone: false,
     a11y: this.loadA11y(), a11yOpen: false,
     flow: 0, renderTab: 0, ph: REDUCED ? 6 : 0, barHidden: true, heroP: 0,
-    pendHover: -1, pendAll: false, pressPag: 0, articoli: DEFAULT_ARTICOLI, partner: [], presskit: [], kitPronto: false, contatto: false, copiato: false, docAperto: null, mixOn: false, mixPct: 0, press: { nome: '', testata: '', email: '', ruolo: '', privacy: false }, pErrors: {}, pressSent: false
+    pendHover: -1, pendAll: false, pressPag: {}, articoli: DEFAULT_ARTICOLI, partner: [], presskit: [], kitPronto: false, contatto: false, copiato: false, docAperto: null, mixOn: false, mixPct: 0, press: { nome: '', testata: '', email: '', ruolo: '', privacy: false }, pErrors: {}, pressSent: false
   };
   parseHash() {
     const r = currentRoute();
@@ -650,38 +709,41 @@ export default class Site extends React.Component {
         // each article lists the pages it appears on (panel → Rassegna stampa → "Dove compare")
         const su = (x, pag) => (x.pagine ? x.pagine.includes(pag) : pag === 'salotto' ? !!x.link : x.in_evidenza || !x.link);
         const art = st.articoli.filter(x => x.tipo === 'articolo');
-        const usciti = art.filter(x => x.link).map(x => ({ id: x.id, href: x.link, testata: x.testata, titolo: x.titolo, estratto: x.occhiello, ordine: x.ordine || 0, data: fmtData(x.data), salotto: su(x, 'salotto'), evid: su(x, 'dicono-di-noi') }));
+        const usciti = art.filter(x => x.link).map(x => ({ id: x.id, href: x.link, testata: x.testata, titolo: x.titolo, estratto: x.occhiello, ordine: x.ordine || 0, data: fmtData(x.data), salotto: su(x, 'salotto'), evid: su(x, 'dicono-di-noi'), com: x.comunicato_id }));
         const pending = art.filter(x => !x.link && su(x, 'dicono-di-noi'));
         // press releases, newest first: the latest opens the page, the older ones follow "Nuove uscite in arrivo"
-        const comunicati = st.articoli.filter(x => x.tipo === 'comunicato').sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(com => ({ data: fmtData(com.data), titolo: com.titolo, occhiello: com.occhiello,
+        const comunicati = st.articoli.filter(x => x.tipo === 'comunicato').sort((a, b) => (b.data || '').localeCompare(a.data || '')).map(com => ({ id: com.id, data: fmtData(com.data), titolo: com.titolo, occhiello: com.occhiello,
             file: com.link || null, nomeFile: com.link ? decodeURIComponent(com.link.split('/').pop().split('?')[0]) : undefined,
             formato: com.link ? ({ docx: 'Documento Word', doc: 'Documento Word', pdf: 'PDF' }[(com.link.split('?')[0].split('.').pop() || '').toLowerCase()] || 'File') : '',
             paragrafi: (com.testo || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean) }));
-        // "Dicono di noi": the first five by panel order are featured, the others are paged below them
-        const stampa = usciti.filter(x => x.evid).sort((a, b) => a.ordine - b.ordine);
+        // "Dicono di noi": every press release is followed by its own press review (articles linked to it in the panel,
+        // unassigned ones go with the latest). In panel order: the first five are featured, the others are paged below them.
+        const stampa = [...usciti.filter(x => x.evid),
+          ...art.filter(x => x.pagine?.includes('cartaceo')).map(x => ({ id: x.id, testata: x.testata, titolo: x.titolo, estratto: x.occhiello, ordine: x.ordine || 0, data: fmtData(x.data), com: x.comunicato_id }))];
+        const ids = comunicati.map(c => c.id);
+        const rassegnaDi = (c, i) => {
+          const lista = stampa.filter(x => ids.includes(x.com) ? x.com === c.id : i === 0).sort((a, b) => a.ordine - b.ordine);
+          const altri = lista.slice(5);
+          const tot = Math.ceil(altri.length / PRESS_PER_PAGINA);
+          const pag = Math.min(st.pressPag[c.id] || 0, Math.max(tot - 1, 0));
+          const ancora = 'altre-uscite-' + c.id;
+          const vai = n => this.setState(y => ({ pressPag: { ...y.pressPag, [c.id]: n } }), () => document.getElementById(ancora)?.scrollIntoView());
+          return {
+            featured: lista.slice(0, 5), ancora,
+            altri: altri.slice(pag * PRESS_PER_PAGINA, (pag + 1) * PRESS_PER_PAGINA),
+            pag: tot > 1 ? { pagine: Array.from({ length: tot }, (_, n) => ({ n: n + 1, attiva: n === pag, on: () => vai(n) })),
+              prima: pag > 0 ? () => vai(pag - 1) : null, dopo: pag < tot - 1 ? () => vai(pag + 1) : null } : null
+          };
+        };
         return {
           rassegna: usciti.filter(x => x.salotto),
-          pressFeatured: stampa.slice(0, 5),
-          ...(() => {
-            const carta = art.filter(x => x.pagine?.includes('cartaceo')).sort((a, b) => (a.ordine || 0) - (b.ordine || 0));
-            const altri = [...stampa.slice(5), ...carta.map(x => ({ id: x.id, testata: x.testata, titolo: x.titolo, estratto: x.occhiello }))];
-            const tot = Math.ceil(altri.length / PRESS_PER_PAGINA);
-            const pag = Math.min(st.pressPag, Math.max(tot - 1, 0));
-            const vai = n => this.setState({ pressPag: n }, () => document.getElementById('altre-uscite')?.scrollIntoView());
-            return {
-              pressAltri: altri.slice(pag * PRESS_PER_PAGINA, (pag + 1) * PRESS_PER_PAGINA),
-              pressPag: tot > 1 ? { pagine: Array.from({ length: tot }, (_, n) => ({ n: n + 1, attiva: n === pag, on: () => vai(n) })),
-                prima: pag > 0 ? () => vai(pag - 1) : null, dopo: pag < tot - 1 ? () => vai(pag + 1) : null } : null
-            };
-          })(),
           pressPending: pending.slice(0, st.pendAll ? pending.length : 6).map((x, i) => ({
             testata: x.testata, titolo: x.titolo, aria: x.testata + ', ' + x.titolo + ': articolo in pubblicazione, link non ancora disponibile',
             bg: st.pendHover === i ? '#2A2320' : '#1C1714', ovY: st.pendHover === i ? '0' : '101%',
             enter: () => this.setState({ pendHover: i }), leave: () => this.setState(y => y.pendHover === i ? { pendHover: -1 } : null)
           })),
           pressMoreShow: !st.pendAll && pending.length > 6,
-          comunicato: comunicati[0] || null,
-          comunicatiAltri: comunicati.slice(1),
+          comunicati: comunicati.map((c, i) => ({ c, r: rassegnaDi(c, i) })),
         };
       })(),
       galCols: isMobile ? 'repeat(2,minmax(0,1fr))' : 'repeat(12,minmax(0,1fr))', galRow: isMobile ? '110px' : 'clamp(44px,5.4vw,68px)',
@@ -2333,7 +2395,6 @@ Site.prototype.render = function render() {
               {" "}
             </div>
           </section>
-          {$v.comunicato ? <Comunicato c={$v.comunicato} apriDoc={$v.apriDoc} label="P3a Articolo di apertura" /> : null}
           {/* no article in publication: placeholder cards with a "coming soon" animation, in the style of "Articoli in pubblicazione" */}
           {$v.isPressReview && !$v.pressPending?.length ? (
           <section data-screen-label="P3c Coming soon" style={{ background: "#1C1714", color: "#fff", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
@@ -2372,61 +2433,12 @@ Site.prototype.render = function render() {
             </div>
           </section>
           ) : null}
-          {($v.comunicatiAltri ?? []).map((c, i) => <Comunicato key={c.titolo + c.data} c={c} apriDoc={$v.apriDoc} label={'P3a Comunicato ' + (i + 2)} />)}
-          {$v.pressFeatured?.length ? (
-          <section data-screen-label="P3b In evidenza" style={{ background: "#F4F1EC", color: "#3C3C3B", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
-            {" "}
-            <div style={{ maxWidth: "1240px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "36px" }}>
-              {" "}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 48px", alignItems: "flex-end", justifyContent: "space-between" }}>
-                {" "}
-                <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-                  {" "}
-                  <div data-rv="" style={{ display: "flex", alignItems: "center", gap: "14px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".24em", textTransform: "uppercase", color: "#A5143B" }}>
-                    <span style={{ fontWeight: "700" }}>
-                      {"Rassegna stampa"}
-                    </span>
-                    <span style={{ width: "48px", height: "1px", background: "#A5143B" }} />
-                  </div>
-                  {" "}
-                  <h2 data-rv="" style={{ margin: "0", fontFamily: "Oswald,sans-serif", fontWeight: "300", textTransform: "uppercase", fontSize: "clamp(40px,5vw,68px)", lineHeight: ".92" }}>
-                    {"Ne "}
-                    <span style={{ fontWeight: "700", color: "#A5143B" }}>
-                      {"parlano"}
-                    </span>
-                  </h2>
-                  {" "}
-                </div>
-                {" "}
-              </div>
-              {" "}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: "20px" }}>
-                {($v.pressFeatured ?? []).map(p => <RassegnaBox key={p.id} p={p} evid reveal />)}
-              </div>
-              {$v.pressAltri?.length ? (
-              <div id="altre-uscite" style={{ display: "flex", flexDirection: "column", gap: "24px", marginTop: "28px", scrollMarginTop: "110px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "14px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".24em", textTransform: "uppercase", color: "#A5143B" }}>
-                  <span style={{ fontWeight: "700" }}>{"Altre uscite"}</span>
-                  <span style={{ width: "48px", height: "1px", background: "#A5143B" }} />
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,300px),1fr))", gap: "20px" }}>
-                  {$v.pressAltri.map(p => <RassegnaBox key={p.id} p={p} />)}
-                </div>
-                {$v.pressPag ? (
-                <nav aria-label="Pagine della rassegna stampa" className="sq-pag">
-                  <button type="button" onClick={$v.pressPag.prima} disabled={!$v.pressPag.prima} aria-label="Pagina precedente">{"←"}</button>
-                  {$v.pressPag.pagine.map(x => (
-                    <button key={x.n} type="button" onClick={x.on} aria-label={"Pagina " + x.n} aria-current={x.attiva ? "page" : undefined}>{x.n}</button>
-                  ))}
-                  <button type="button" onClick={$v.pressPag.dopo} disabled={!$v.pressPag.dopo} aria-label="Pagina successiva">{"→"}</button>
-                </nav>
-                ) : null}
-              </div>
-              ) : null}
-              {" "}
-            </div>
-          </section>
-          ) : null}
+          {($v.comunicati ?? []).map(({ c, r }, i) => (
+            <React.Fragment key={c.id}>
+              <Comunicato c={c} apriDoc={$v.apriDoc} label={'P3a Comunicato ' + (i + 1)} />
+              <Rassegna r={r} />
+            </React.Fragment>
+          ))}
           {$v.pressPending?.length ? (
           <section data-screen-label="P3c In arrivo" style={{ background: "#1C1714", color: "#fff", padding: "clamp(64px,8vw,110px) clamp(20px,4vw,48px)" }}>
             {" "}
