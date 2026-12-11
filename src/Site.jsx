@@ -182,6 +182,106 @@ function Rassegna({ r }) {
   );
 }
 
+const SALOTTO_2027 = {
+  visual: [
+    ['panapesca', 'PanaPesca', 'Gambero Argentino PanaPesca: “Buoni come appena pescati”'],
+    ['drago', 'Sebastiano Drago', 'Crema di tonno con arance di Sicilia Sebastiano Drago'],
+    ['oranfrizer', 'Oranfrizer · Unifrutti', 'Spremuta 100% di arancia rossa di Sicilia IGP Oranfrizer'],
+    ['piccipizza', 'Picci Pizza', 'Base pizza Picci Pizza di Asiago: “Noi ti diamo la base, tu ci metti la fantasia”'],
+    ['cioli1917', 'Cioli 1917', 'Pulled pork Cioli 1917, la porchetta originale dal 1917'],
+    ['munaciello', 'Icca Munaciello', 'Provola affumicata Icca Munaciello, solo latte italiano']
+  ],
+  partner: [
+    ['Exhibitor', [['panapesca', 'PanaPesca'], ['munaciello', 'Icca Munaciello'], ['oranfrizer', 'Oranfrizer'], ['unifrutti', 'Unifrutti'], ['piccipizza', 'Picci Pizza di Asiago'], ['drago', 'Sebastiano Drago'], ['cioli1917', 'Cioli 1917']]],
+    ['Partner tecnici', [['iotti', 'Iotti frigoriferi & cucine'], ['lainox', 'Lainox'], ['conforama', 'Conforama'], ['calia', 'Calia Italia']]],
+    ['Media partner', [['grandistazioni', 'Grandi Stazioni Retail'], ['foodnetwork', 'Food Network']]],
+    ['Un progetto di', [['gruppobsg', 'Gruppo BSG']]]
+  ]
+};
+
+function Salotto2027() {
+  const n = SALOTTO_2027.visual.length;
+  const [i, setI] = React.useState(0);
+  const [pausa, setPausa] = React.useState(false);
+  React.useEffect(() => {
+    if (pausa || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setTimeout(() => setI(x => (x + 1) % n), 4500);
+    return () => clearTimeout(t);
+  }, [i, pausa, n]);
+  const vai = d => setI(x => (x + d + n) % n);
+  const eyebrow = (t, c) => (
+    <div style={{ display: "flex", alignItems: "center", gap: "14px", fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".24em", textTransform: "uppercase", color: c }}>
+      <span style={{ fontWeight: "700" }}>{t}</span>
+      <span style={{ width: "48px", height: "1px", background: c }} />
+    </div>
+  );
+  return (
+    <section data-screen-label="P4 Tappa 2027" style={{ background: "#F4F1EC", color: "#3C3C3B", padding: "clamp(72px,9vw,120px) clamp(20px,4vw,48px)" }}>
+      <div style={{ maxWidth: "1240px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "clamp(48px,6vw,80px)" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", gap: "40px clamp(40px,5vw,72px)", alignItems: "center" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "22px" }}>
+            <div data-rv="">{eyebrow("Tappa 2027", "#A5143B")}</div>
+            <h2 data-rv="" style={{ margin: "0", fontFamily: "Oswald,sans-serif", fontWeight: "300", textTransform: "uppercase", fontSize: "clamp(44px,5.6vw,80px)", lineHeight: ".92" }}>
+              {"Marca by "}<span style={{ fontWeight: "700", color: "#A5143B" }}>{"BolognaFiere"}</span>
+            </h2>
+            <ul data-rv="" aria-label="Data e luogo" style={{ listStyle: "none", margin: "0", padding: "0", display: "flex", flexWrap: "wrap", gap: "10px" }}>
+              {["13 • 14 gennaio 2027", "Bologna", "Pad. 29 · Stand C52/D51"].map(t => (
+                <li key={t} style={{ fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "15px", letterSpacing: ".12em", textTransform: "uppercase", padding: "10px 16px", border: "1px solid #A5143B", borderRadius: "999px", color: "#A5143B" }}>{t}</li>
+              ))}
+            </ul>
+            <p data-rv="" style={{ margin: "0", fontSize: "18px", lineHeight: "1.6", maxWidth: "52ch", textWrap: "pretty" }}>
+              {"Il Salotto On The Road torna a Marca by BolognaFiere, il salone dedicato alla marca del distributore. Allo stand Squisitus i partner dell'edizione 2027 presentano le loro eccellenze: un salotto in movimento dove incontrare aziende, buyer e territori."}
+            </p>
+            <div data-rv="" style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "6px" }}>
+              <span aria-live="polite" style={{ fontFamily: "Oswald,sans-serif", fontWeight: "700", fontSize: "15px", letterSpacing: ".2em", textTransform: "uppercase", color: "#A5143B" }}>{SALOTTO_2027.visual[i][1]}</span>
+              <span style={{ fontFamily: "Oswald,sans-serif", fontSize: "14px", letterSpacing: ".16em", opacity: ".6" }}>{String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0")}</span>
+            </div>
+          </div>
+          <div data-rv="" role="region" aria-roledescription="carosello" aria-label="Visual dei partner 2027" onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)} onFocus={() => setPausa(true)} onBlur={() => setPausa(false)}
+            style={{ display: "flex", flexDirection: "column", gap: "18px", width: "100%", maxWidth: "540px", justifySelf: "center" }}>
+            <div style={{ position: "relative", aspectRatio: "1306/1528", borderRadius: "6px", overflow: "hidden", background: "#E7E6E4", boxShadow: "0 18px 40px rgba(28,23,20,.18)" }}>
+              {SALOTTO_2027.visual.map(([f, nome, alt], k) => (
+                <img key={f} src={"assets/salotto-2027/visual-" + f + ".jpg"} alt={alt} aria-hidden={k !== i} loading={k ? "lazy" : undefined}
+                  style={{ position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: k === i ? 1 : 0, transition: "opacity .7s ease" }} />
+              ))}
+            </div>
+            <div className="sq-pag" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "nowrap" }}>
+              <button type="button" onClick={() => vai(-1)} aria-label="Visual precedente">{"←"}</button>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "center" }}>
+                {SALOTTO_2027.visual.map(([f, nome], k) => (
+                  <span key={f} role="button" tabIndex={0} onClick={() => setI(k)} onKeyDown={e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setI(k))} aria-label={"Mostra " + nome} aria-current={k === i ? "true" : undefined}
+                    style={{ width: k === i ? "28px" : "10px", height: "10px", borderRadius: "999px", background: k === i ? "#A5143B" : "rgba(165,20,59,.3)", cursor: "pointer", transition: "width .3s ease, background .3s ease" }} />
+                ))}
+              </div>
+              <button type="button" onClick={() => vai(1)} aria-label="Visual successivo">{"→"}</button>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <div data-rv="">{eyebrow("I partner 2027", "#A5143B")}</div>
+            <h3 data-rv="" style={{ margin: "0", fontFamily: "Oswald,sans-serif", fontWeight: "300", textTransform: "uppercase", fontSize: "clamp(32px,3.6vw,52px)", lineHeight: ".95" }}>
+              {"Chi sale a bordo "}<span style={{ fontWeight: "700", color: "#A5143B" }}>{"del Salotto"}</span>
+            </h3>
+          </div>
+          {SALOTTO_2027.partner.map(([gruppo, loghi]) => (
+            <div key={gruppo} data-rv="" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              <span style={{ fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "13px", letterSpacing: ".22em", textTransform: "uppercase", opacity: ".7" }}>{gruppo}</span>
+              <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(46%,150px),1fr))", gap: "12px" }}>
+                {loghi.map(([f, nome]) => (
+                  <li key={f} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "112px", padding: "18px 22px", background: "#fff", borderRadius: "6px", border: "1px solid rgba(60,60,59,.08)" }}>
+                    <img src={"assets/salotto-2027/logo-" + f + ".png"} alt={nome} loading="lazy" style={{ display: "block", maxWidth: "100%", maxHeight: "64px", objectFit: "contain" }} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function RassegnaBox({ p, evid, reveal }) {
   const stile = { position: "relative", display: "flex", flexDirection: "column", gap: "18px", minHeight: evid ? "300px" : "260px", padding: "30px 28px", background: "#fff", color: "#3C3C3B", borderRadius: "6px", textDecoration: "none", boxShadow: "0 1px 0 #E3E3E3", borderTop: evid ? "4px solid #A5143B" : "0", transition: "opacity .7s ease-out, transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s cubic-bezier(.22,1,.36,1)" };
   const corpo = (<>
@@ -2554,6 +2654,7 @@ Site.prototype.render = function render() {
             </div>
             {" "}
           </section>
+          <Salotto2027 />
           <section data-screen-label="P4a Case history video" style={{ background: "#fff", padding: "clamp(72px,9vw,120px) clamp(20px,4vw,48px)" }}>
             {" "}
             <div style={{ maxWidth: "1240px", margin: "0 auto" }}>
