@@ -192,7 +192,7 @@ const SALOTTO_2027 = {
     ['munaciello', 'Icca Munaciello', 'Provola affumicata Icca Munaciello, solo latte italiano']
   ],
   partner: [
-    ['Exhibitor', [['panapesca', 'PanaPesca'], ['munaciello', 'Icca Munaciello'], ['oranfrizer', 'Oranfrizer'], ['unifrutti', 'Unifrutti'], ['piccipizza', 'Picci Pizza di Asiago'], ['drago', 'Sebastiano Drago'], ['cioli1917', 'Cioli 1917']]],
+    ['Exhibitor', [['panapesca', 'PanaPesca'], ['munaciello', 'Icca Munaciello'], ['oranfrizer-unifrutti', 'Oranfrizer · Unifrutti', 2], ['piccipizza', 'Picci Pizza di Asiago'], ['drago', 'Sebastiano Drago'], ['cioli1917', 'Cioli 1917']]],
     ['Partner tecnici', [['iotti', 'Iotti frigoriferi & cucine'], ['lainox', 'Lainox'], ['conforama', 'Conforama'], ['calia', 'Calia Italia']]],
     ['Media partner', [['grandistazioni', 'Grandi Stazioni Retail'], ['foodnetwork', 'Food Network']]],
     ['Un progetto di', [['gruppobsg', 'Gruppo BSG']]]
@@ -268,8 +268,8 @@ function Salotto2027() {
             <div key={gruppo} data-rv="" style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
               <span style={{ fontFamily: "Oswald,sans-serif", fontWeight: "600", fontSize: "13px", letterSpacing: ".22em", textTransform: "uppercase", opacity: ".7" }}>{gruppo}</span>
               <ul style={{ listStyle: "none", margin: "0", padding: "0", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(46%,150px),1fr))", gap: "12px" }}>
-                {loghi.map(([f, nome]) => (
-                  <li key={f} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "112px", padding: "18px 22px", background: "#fff", borderRadius: "6px", border: "1px solid rgba(60,60,59,.08)" }}>
+                {loghi.map(([f, nome, span]) => (
+                  <li key={f} style={{ gridColumn: span ? "span " + span : undefined, display: "flex", alignItems: "center", justifyContent: "center", height: "112px", padding: "18px 22px", background: "#fff", borderRadius: "6px", border: "1px solid rgba(60,60,59,.08)" }}>
                     <img src={"assets/salotto-2027/logo-" + f + ".png"} alt={nome} loading="lazy" style={{ display: "block", maxWidth: "100%", maxHeight: "64px", objectFit: "contain" }} />
                   </li>
                 ))}
