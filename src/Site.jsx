@@ -193,7 +193,7 @@ const SALOTTO_2027 = {
   ],
   partner: [
     ['Exhibitor', [['panapesca', 'PanaPesca'], ['munaciello', 'Icca Munaciello'], ['oranfrizer-unifrutti', 'Oranfrizer · Unifrutti', 2], ['piccipizza', 'Picci Pizza di Asiago'], ['drago', 'Sebastiano Drago'], ['cioli1917', 'Cioli 1917']]],
-    ['Partner tecnici', [['iotti', 'Iotti frigoriferi & cucine'], ['lainox', 'Lainox'], ['conforama', 'Conforama'], ['calia', 'Calia Italia']]],
+    ['Partner tecnici', [['iotti', 'Iotti frigoriferi & cucine'], ['lainox', 'Lainox'], ['conforama', 'Conforama'], ['trombetta', 'Caffè Trombetta']]],
     ['Media partner', [['grandistazioni', 'Grandi Stazioni Retail'], ['foodnetwork', 'Food Network']]],
     ['Un progetto di', [['gruppobsg', 'Gruppo BSG']]]
   ]
